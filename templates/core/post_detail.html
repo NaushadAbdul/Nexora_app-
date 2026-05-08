@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="post-header">
+        <a href="{% url 'profile' post.author.username %}" class="post-author" style="display: inline-flex; align-items: center;">
+            <img src="{{ post.author.profile.profile_picture.url }}" alt="Avatar" style="width: 30px; height: 30px; border-radius: 50%; margin-right: 10px; object-fit: cover;">
+            {{ post.author.username }}
+        </a>
+        <span class="post-date">{{ post.created_at|date:"M d, Y H:i" }}</span>
+    </div>
+    <div class="post-content">
+        <p>{{ post.content }}</p>
+        {% if post.image %}
+            <img src="{{ post.image.url }}" alt="Post image" class="post-image">
+        {% endif %}
+    </div>
+    <div class="post-actions">
+        <button class="action-btn like-btn" data-post="{{ post.id }}">
+            ❤️ <span class="like-count">{{ post.like_count }}</span>
+        </button>
+    </div>
+    
+    <div class="comments-section">
+        <h3>Comments</h3>
+        <form id="comment-form" data-post="{{ post.id }}">
+            <textarea id="comment-content" rows="2" placeholder="Write a comment..." required></textarea>
+            <button type="submit">Add Comment</button>
+        </form>
+        
+        <div class="comments-list" style="margin-top: 1.5rem;">
+            {% for comment in post.comments.all %}
+                <div class="comment">
+                    <div class="comment-author">{{ comment.author.username }}</div>
+                    <div class="comment-text">{{ comment.content }}</div>
+                    <div class="post-date">{{ comment.created_at|date:"M d, Y H:i" }}</div>
+                </div>
+            {% empty %}
+                <p>No comments yet. Be the first!</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
