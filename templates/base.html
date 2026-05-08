@@ -3,16 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Social Network</title>
+    <title>Nexora - Social Media</title>
     {% load static %}
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
     <nav>
         <div class="nav-container">
-            <a href="{% url 'feed' %}" class="logo">SocialNet</a>
+            {% if user.is_authenticated %}
+            <div class="fab-nav" id="create-post-fab" title="Create a Post" style="cursor: pointer; background: var(--primary-color); border-radius: 50%; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; margin-right: 1rem; color: #000;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </div>
+            {% endif %}
+            <a href="{% url 'feed' %}" class="logo">Nexora</a>
             <div class="nav-links">
                 {% if user.is_authenticated %}
+                    <a href="{% url 'discover' %}" style="display: inline-flex; align-items: center; margin-right: 1.5rem;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                        Discover
+                    </a>
                     <a href="{% url 'profile' user.username %}" style="display: inline-flex; align-items: center;">
                         <img src="{{ user.profile.profile_picture.url }}" alt="Avatar" style="width: 25px; height: 25px; border-radius: 50%; margin-right: 8px; object-fit: cover;">
                         Profile
@@ -33,6 +42,53 @@
         {% block content %}
         {% endblock %}
     </div>
+
+    {% if user.is_authenticated %}
+    <!-- Create Post Modal -->
+    <div class="modal" id="create-post-modal">
+        <div class="modal-content">
+            <span class="close-modal" id="close-modal-btn">&times;</span>
+            <h3 style="margin-top: 0; color: var(--primary-color);">Create a Post</h3>
+            <form action="{% url 'create_post' %}" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <textarea name="content" rows="4" placeholder="What's on your mind?" required></textarea>
+                <div style="margin: 1rem 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div>
+                        <label style="color: var(--text-muted); font-size: 0.8rem; display: block; margin-bottom: 0.5rem;">Add Photo</label>
+                        <input type="file" name="image" accept="image/*">
+                    </div>
+                    <div>
+                        <label style="color: var(--text-muted); font-size: 0.8rem; display: block; margin-bottom: 0.5rem;">Add Video</label>
+                        <input type="file" name="video" accept="video/*">
+                    </div>
+                </div>
+                <button type="submit" style="width: 100%;">Post</button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fab = document.getElementById('create-post-fab');
+            const modal = document.getElementById('create-post-modal');
+            const closeBtn = document.getElementById('close-modal-btn');
+            
+            if (fab && modal && closeBtn) {
+                fab.addEventListener('click', () => {
+                    modal.classList.add('active');
+                });
+                closeBtn.addEventListener('click', () => {
+                    modal.classList.remove('active');
+                });
+                window.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.classList.remove('active');
+                    }
+                });
+            }
+        });
+    </script>
+    {% endif %}
 
     <script src="{% static 'js/main.js' %}"></script>
 </body>

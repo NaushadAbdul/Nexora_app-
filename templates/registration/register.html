@@ -12,4 +12,44 @@
         Already have an account? <a href="{% url 'login' %}" style="color: var(--primary-color);">Login here</a>
     </p>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const firstNameInput = document.getElementById('id_first_name');
+    const lastNameInput = document.getElementById('id_last_name');
+    const usernameInput = document.getElementById('id_username');
+    
+    if (firstNameInput && lastNameInput && usernameInput) {
+        let isManuallyEdited = false;
+        
+        usernameInput.addEventListener('input', function() {
+            if (usernameInput.value !== '') {
+                isManuallyEdited = true;
+            } else {
+                isManuallyEdited = false;
+            }
+        });
+
+        function suggestUsername() {
+            if (isManuallyEdited) return;
+            
+            const fn = firstNameInput.value.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+            const ln = lastNameInput.value.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+            
+            if (fn && ln) {
+                usernameInput.value = `${fn}_${ln}`;
+            } else if (fn) {
+                usernameInput.value = fn;
+            } else if (ln) {
+                usernameInput.value = ln;
+            } else {
+                usernameInput.value = '';
+            }
+        }
+
+        firstNameInput.addEventListener('input', suggestUsername);
+        lastNameInput.addEventListener('input', suggestUsername);
+    }
+});
+</script>
 {% endblock %}

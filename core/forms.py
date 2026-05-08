@@ -9,7 +9,11 @@ class CustomUserCreationForm(UserCreationForm):
         ('F', 'Female'),
         ('O', 'Other'),
     ]
+    
+    first_name = forms.CharField(max_length=30, required=True)
+    last_name = forms.CharField(max_length=30, required=True)
     gender = forms.ChoiceField(choices=GENDER_CHOICES, required=True)
+    age = forms.IntegerField(min_value=13, max_value=120, required=True)
     profile_picture = forms.ImageField(
         required=False, 
         widget=forms.FileInput(attrs={'accept': 'image/*'}),
@@ -18,14 +22,23 @@ class CustomUserCreationForm(UserCreationForm):
 
     class Meta(UserCreationForm.Meta):
         model = User
-        fields = UserCreationForm.Meta.fields + ('email',)
+        fields = ('first_name', 'last_name', 'username')
+        labels = {
+            'username': 'ID Name',
+        }
+        help_texts = {
+            'username': 'Set your own ID or use the suggestion.',
+        }
 
     def save(self, commit=True):
         user = super().save(commit=False)
+        user.first_name = self.cleaned_data.get('first_name')
+        user.last_name = self.cleaned_data.get('last_name')
         if commit:
             user.save()
             profile = user.profile
             profile.gender = self.cleaned_data.get('gender')
+            profile.age = self.cleaned_data.get('age')
             
             # Handle profile picture
             pic = self.cleaned_data.get('profile_picture')

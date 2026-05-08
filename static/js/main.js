@@ -31,11 +31,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Handle Follow Button
-    const followBtn = document.querySelector('.follow-btn');
-    if (followBtn) {
-        followBtn.addEventListener('click', async () => {
-            const userId = followBtn.dataset.user;
+    // Handle Follow Buttons
+    const followBtns = document.querySelectorAll('.follow-btn');
+    followBtns.forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const userId = btn.dataset.user;
             const csrfToken = getCookie('csrftoken');
             
             try {
@@ -49,24 +49,29 @@ document.addEventListener('DOMContentLoaded', () => {
                 
                 const data = await response.json();
                 if (response.ok) {
+                    // Update followers count if we are on a profile page
                     const followersSpan = document.getElementById('followers-count');
-                    if (followersSpan) {
+                    if (followersSpan && btn.closest('.profile-header')) {
                         followersSpan.textContent = data.followers_count;
                     }
                     
-                    if (data.is_following) {
-                        followBtn.textContent = 'Unfollow';
-                        followBtn.classList.remove('btn-secondary');
-                    } else {
-                        followBtn.textContent = 'Follow';
-                        followBtn.classList.add('btn-secondary');
-                    }
+                    // Update all buttons for this user on the page (if there are multiple)
+                    const sameUserBtns = document.querySelectorAll(`.follow-btn[data-user="${userId}"]`);
+                    sameUserBtns.forEach(uBtn => {
+                        if (data.is_following) {
+                            uBtn.textContent = 'Unfollow';
+                            uBtn.classList.remove('btn-secondary');
+                        } else {
+                            uBtn.textContent = 'Follow';
+                            uBtn.classList.add('btn-secondary');
+                        }
+                    });
                 }
             } catch (error) {
                 console.error('Error toggling follow:', error);
             }
         });
-    }
+    });
 
     // Handle Comment Submission
     const commentForm = document.getElementById('comment-form');

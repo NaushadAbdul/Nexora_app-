@@ -2,7 +2,41 @@
 
 {% block content %}
 <div class="card profile-header">
-    <img src="{{ profile_user.profile.profile_picture.url }}" alt="{{ profile_user.username }}'s avatar" style="width: 100px; height: 100px; border-radius: 50%; margin-bottom: 1rem; object-fit: cover; border: 3px solid var(--primary-color);">
+    {% if user == profile_user %}
+        <div style="position: relative; display: inline-block;">
+            <img src="{{ profile_user.profile.profile_picture.url }}" id="profile-pic-preview" alt="{{ profile_user.username }}'s avatar" style="width: 100px; height: 100px; border-radius: 50%; margin-bottom: 1rem; object-fit: cover; border: 3px solid var(--primary-color); cursor: pointer;" title="Tap to update profile picture" onclick="document.getElementById('profile-pic-upload').click();">
+            <input type="file" id="profile-pic-upload" style="display: none;" accept="image/*">
+            <div style="position: absolute; bottom: 15px; right: 0; background: var(--primary-color); border-radius: 50%; padding: 5px; pointer-events: none; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;">
+                <svg width="12" height="12" fill="#000" viewBox="0 0 16 16"><path d="M10.5 8.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/><path d="M2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4H2zm.5 2a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1zm9 2.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z"/></svg>
+            </div>
+        </div>
+        <script>
+            document.getElementById('profile-pic-upload').addEventListener('change', async function() {
+                if (this.files && this.files[0]) {
+                    const formData = new FormData();
+                    formData.append('profile_picture', this.files[0]);
+                    
+                    try {
+                        const response = await fetch('{% url "update_profile_picture" %}', {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRFToken': '{{ csrf_token }}'
+                            },
+                            body: formData
+                        });
+                        const data = await response.json();
+                        if (data.success) {
+                            document.getElementById('profile-pic-preview').src = data.url;
+                        }
+                    } catch (e) {
+                        console.error('Error uploading image');
+                    }
+                }
+            });
+        </script>
+    {% else %}
+        <img src="{{ profile_user.profile.profile_picture.url }}" alt="{{ profile_user.username }}'s avatar" style="width: 100px; height: 100px; border-radius: 50%; margin-bottom: 1rem; object-fit: cover; border: 3px solid var(--primary-color);">
+    {% endif %}
     <h2>{{ profile_user.username }}</h2>
     <div class="profile-stats">
         <div class="stat-box">
@@ -31,12 +65,23 @@
     {% for post in posts %}
         <div class="card">
             <div class="post-header">
-                <span class="post-date">{{ post.created_at|date:"M d, Y H:i" }}</span>
+                <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+                    <span class="post-date">{{ post.created_at|date:"M d, Y H:i" }}</span>
+                    {% if post.author == user %}
+                        <a href="{% url 'delete_post' post.id %}" class="action-btn" style="color: #ff4d4d; text-decoration: none; font-size: 0.8rem;">Delete</a>
+                    {% endif %}
+                </div>
             </div>
             <div class="post-content">
                 <p>{{ post.content }}</p>
                 {% if post.image %}
                     <img src="{{ post.image.url }}" alt="Post image" class="post-image">
+                {% endif %}
+                {% if post.video %}
+                    <video controls class="post-image" style="max-height: 500px; width: 100%;">
+                        <source src="{{ post.video.url }}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
                 {% endif %}
             </div>
             <div class="post-actions">

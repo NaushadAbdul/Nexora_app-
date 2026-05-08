@@ -7,12 +7,23 @@
             <img src="{{ post.author.profile.profile_picture.url }}" alt="Avatar" style="width: 30px; height: 30px; border-radius: 50%; margin-right: 10px; object-fit: cover;">
             {{ post.author.username }}
         </a>
-        <span class="post-date">{{ post.created_at|date:"M d, Y H:i" }}</span>
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <span class="post-date">{{ post.created_at|date:"M d, Y H:i" }}</span>
+            {% if post.author == user %}
+                <a href="{% url 'delete_post' post.id %}" class="action-btn" style="color: #ff4d4d; text-decoration: none; font-size: 0.8rem;">Delete</a>
+            {% endif %}
+        </div>
     </div>
     <div class="post-content">
         <p>{{ post.content }}</p>
         {% if post.image %}
             <img src="{{ post.image.url }}" alt="Post image" class="post-image">
+        {% endif %}
+        {% if post.video %}
+            <video controls class="post-image" style="max-height: 500px; width: 100%;">
+                <source src="{{ post.video.url }}" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
         {% endif %}
     </div>
     <div class="post-actions">
